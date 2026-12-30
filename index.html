@@ -57,7 +57,7 @@ iframe.active { display:block; }
   <div class="tab" data-id="5" onclick="chuyen(5,this)">🏷️ </div>
   <div class="tab" data-id="8" onclick="chuyen(8,this)">🎯 </div>
   <div class="tab active" data-id="6" onclick="chuyen(6,this)">2026 </div>
-  <div class="tab" data-id="8" onclick="chuyen(9,this)">2027 </div>
+  <div class="tab" id="tab2027" data-id="9" onclick="chuyen(9,this)" style="display:none">2027 </div>
 
 </div>
 
@@ -190,6 +190,36 @@ window.addEventListener('DOMContentLoaded', function () {
   }, 300);
 });
 /* ================== HẾT NỘI DUNG CHÍNH ================== */
+  /* ====== KHÓA TAB 2027 THEO GIỜ MẠNG ====== */
+const MO_2027 = Date.parse('2027-01-01T00:00:00+07:00');
+const URL_2027 = urls[9];
+delete urls[9];   // chưa đến giờ: không preload, không mở được
+
+async function layGioMang() {
+  const nguon = [
+    'https://www.cloudflare.com/cdn-cgi/trace',
+    'https://1.1.1.1/cdn-cgi/trace'
+  ];
+  for (const link of nguon) {
+    try {
+      const text = await (await fetch(link, { cache: 'no-store' })).text();
+      const m = text.match(/^ts=([\d.]+)/m);
+      if (m) return Number(m[1]) * 1000;
+    } catch (e) {}
+  }
+  return null;    // không lấy được giờ mạng thì vẫn khóa
+}
+
+async function kiemTra2027() {
+  const now = await layGioMang();
+  if (now !== null && now >= MO_2027) {
+    urls[9] = URL_2027;
+    document.getElementById('tab2027').style.display = '';
+  } else {
+    setTimeout(kiemTra2027, 60000); // thử lại sau 1 phút
+  }
+}
+kiemTra2027();
 </script>
 
 </body>
